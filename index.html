@@ -6,7 +6,7 @@
   <title>Stefan Bellon</title>
   <meta name="description" content="Stefan Bellon — Reutlingen, Germany.">
   <meta name="color-scheme" content="dark light">
-  <meta name="theme-color" content="#1F3A5F" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#0F1D30" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">
   <link rel="icon" href="bimi.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="bimi.svg">
@@ -16,6 +16,7 @@
   <meta property="og:url" content="https://sbellon.de/">
   <link rel="preload" href="fonts/titillium-web-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/literata-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/noto-serif-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/site.css">
   <script type="application/ld+json">
     {
@@ -44,7 +45,10 @@
         <img class="logo" src="bimi.svg" width="152" height="152" alt="sbellon.de logo">
         <img class="avatar" src="images/avatar.webp" width="320" height="320" alt="Photo of Stefan Bellon">
       </div>
-      <h1>Stefan Bellon</h1>
+      <hgroup>
+        <h1>Stefan Bellon</h1>
+        <p class="ipa"><button type="button" id="say" lang="de-fonipa" aria-label="Play pronunciation" title="Play pronunciation" disabled>ˈʃtɛfan bɛˈlɔn<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 5.75h2.6L7.6 2.9a.6.6 0 0 1 .98.47v9.26a.6.6 0 0 1-.98.47L4.1 10.25H1.5a.75.75 0 0 1-.75-.75v-3a.75.75 0 0 1 .75-.75Z"/><path d="M10.9 5.1a.75.75 0 0 1 1.05.08 4.3 4.3 0 0 1 0 5.64.75.75 0 1 1-1.13-.98 2.8 2.8 0 0 0 0-3.68.75.75 0 0 1 .08-1.06Z"/><path d="M12.9 2.9a.75.75 0 0 1 1.06.03 7.6 7.6 0 0 1 0 10.14.75.75 0 1 1-1.1-1.02 6.1 6.1 0 0 0 0-8.1.75.75 0 0 1 .04-1.05Z"/></svg></button></p>
+      </hgroup>
       <p class="lede">Reutlingen, Germany</p>
       <nav aria-label="Links">
         <ul>
@@ -119,6 +123,25 @@
           link.removeAttribute("aria-busy");
           label.textContent = "Email";
         }
+      });
+    })();
+
+    // Pronunciation: Ogg Opus where supported, MP3 for older Safari.
+    (() => {
+      const button = document.getElementById("say");
+      let audio = null;
+      button.disabled = false;
+      button.addEventListener("click", () => {
+        if (!audio) {
+          audio = new Audio();
+          audio.src = audio.canPlayType('audio/ogg; codecs="opus"')
+            ? "audio/stefan-bellon.ogg" : "audio/stefan-bellon.mp3";
+          audio.addEventListener("play", () => button.dataset.playing = "");
+          for (const ev of ["ended", "pause", "error"])
+            audio.addEventListener(ev, () => delete button.dataset.playing);
+        }
+        audio.currentTime = 0;
+        audio.play().catch((err) => console.error("Could not play the pronunciation:", err));
       });
     })();
   </script>

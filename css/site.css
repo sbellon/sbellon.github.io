@@ -19,19 +19,41 @@
   font-display: swap;
   src: url("../fonts/literata-latin-wght-normal.woff2") format("woff2");
 }
+/* Pronunciation line: Noto Serif Italic, because Literata has no IPA letters. */
+@font-face {
+  font-family: "Noto Serif";
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/noto-serif-latin-wght-italic.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Subset with only the IPA characters used: ˈ ʃ ɛ ɔ. */
+@font-face {
+  font-family: "Noto Serif";
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/noto-serif-ipa-wght-italic.woff2") format("woff2");
+  unicode-range: U+0254, U+025B, U+0283, U+02C8;
+}
 
 :root {
   --navy: #1F3A5F;
   --cyan: #1EC8E8;
   --amber: #F2A93B;
 
-  --bg: #13243C;
-  --bg-glow: #1F3A5F;
+  --bg: #0A1424;
+  --bg-glow: #16283F;
   --fg: #EEF2F7;
   --muted: #A9B8CB;
   --accent: var(--cyan);
   --accent-2: var(--amber);
   --line: rgb(255 255 255 / 0.12);
+  /* Dark mode: light edge and cyan glow so the navy logo tile stands out. */
+  --logo-shadow:
+    0 0 0 1.5px rgb(255 255 255 / 0.22),
+    0 0 3rem 0.25rem rgb(30 200 232 / 0.2);
 
   --head: "Titillium Web", system-ui, sans-serif;
   --text: "Literata", Georgia, serif;
@@ -45,6 +67,9 @@
     --accent: #0A6A7E;
     --accent-2: #B86E00;
     --line: rgb(31 58 95 / 0.15);
+    --logo-shadow:
+      0 0 0 1px var(--line),
+      0 1.25rem 3rem -1rem rgb(0 0 0 / 0.45);
   }
 }
 
@@ -84,9 +109,7 @@ main {
   height: auto;
   aspect-ratio: 1;
   border-radius: 22%;
-  box-shadow:
-    0 0 0 1px var(--line),
-    0 1.25rem 3rem -1rem rgb(0 0 0 / 0.45);
+  box-shadow: var(--logo-shadow);
 }
 .mark {
   position: relative;
@@ -114,7 +137,8 @@ h1 {
   line-height: 1.05;
   letter-spacing: -0.01em;
 }
-h1::after {
+h1::after,
+hgroup::after {
   content: "";
   display: block;
   width: 3rem;
@@ -123,6 +147,73 @@ h1::after {
   border-radius: 1rem;
   background: linear-gradient(90deg, var(--accent), var(--accent-2));
 }
+
+hgroup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+hgroup h1::after { display: none; }
+.ipa { margin: 0.35rem 0 0; }
+.ipa button {
+  position: relative;
+  padding: 0 0.2em 0.15em;
+  border: 0;
+  border-radius: 0.3rem;
+  background: none;
+  color: var(--muted);
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: 1em;
+  font-style: italic;
+  line-height: inherit;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+/* Hover line in the accent colour of the link buttons, drawn as its own
+   element (a dotted text-decoration flickered in Chrome). It grows from
+   the centre. */
+.ipa button::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  opacity: 0;
+  transform: scaleX(0.6);
+  transition: opacity 0.2s, transform 0.2s;
+}
+/* Without JavaScript the button stays disabled and looks like plain text. */
+.ipa button:disabled { cursor: auto; }
+.ipa button:focus-visible,
+.ipa button[data-playing] { color: var(--accent); }
+.ipa button[data-playing]::after { opacity: 1; transform: none; }
+/* Hover only with a real mouse or trackpad: touch browsers keep :hover
+   after a tap, which left the line underlined until the next tap. */
+@media (hover: hover) {
+  .ipa button:enabled:hover { color: var(--accent); }
+  .ipa button:enabled:hover::after { opacity: 1; transform: none; }
+}
+/* Touch-only devices get a speaker icon as the hint to tap. */
+.ipa svg { display: none; }
+@media (hover: none) {
+  .ipa button:enabled svg {
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    margin-left: 0.35em;
+    vertical-align: -0.05em;
+    fill: currentColor;
+    opacity: 0.7;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ipa button, .ipa button::after { transition: none; }
+}
+.ipa button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 .lede {
   margin: 0;
